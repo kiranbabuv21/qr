@@ -1,0 +1,134 @@
+{
+  "trained_at": "2026-11-30T15:06:35.921346+00:00",
+  "dataset_directory": "C:\\Users\\KIRAN\\OneDrive\\Desktop\\qr\\dataset",
+  "dataset_provenance": "Not supplied; dataset origin and license are unverified.",
+  "label_source": "Folder names containing benign or malicious; labels are assumed, not independently verified.",
+  "collection_method": "Local QR image decoding only. Decoded URLs were never visited.",
+  "dataset": {
+    "folders": {
+      "benign": {
+        "label": "benign",
+        "images": 69930,
+        "images_selected": 5000,
+        "decoded": 4995,
+        "url_payloads": 4995,
+        "wrapped_url_payloads": 4995,
+        "truncated_url_payloads": 2861
+      },
+      "benign_qr_images_500": {
+        "label": "benign",
+        "images": 500,
+        "images_selected": 500,
+        "decoded": 500,
+        "url_payloads": 500,
+        "wrapped_url_payloads": 0,
+        "truncated_url_payloads": 0
+      },
+      "malicious": {
+        "label": "malicious",
+        "images": 66964,
+        "images_selected": 5000,
+        "decoded": 4983,
+        "url_payloads": 4974,
+        "wrapped_url_payloads": 4974,
+        "truncated_url_payloads": 2450
+      },
+      "malicious_qr_images_500": {
+        "label": "malicious",
+        "images": 500,
+        "images_selected": 500,
+        "decoded": 500,
+        "url_payloads": 500,
+        "wrapped_url_payloads": 0,
+        "truncated_url_payloads": 0
+      }
+    },
+    "skipped": {
+      "duplicate_urls": 569,
+      "decode_failed": 22,
+      "not_http_url": 9
+    },
+    "usable_samples": 10400,
+    "label_counts": {
+      "benign": 5166,
+      "malicious": 5234
+    },
+    "unique_domain_groups": 6320
+  },
+  "split_method": "GroupShuffleSplit by registrable domain; validation selected model; held-out test used once for final reporting.",
+  "splits": {
+    "train": {
+      "samples": 5595,
+      "domains": 3792
+    },
+    "validation": {
+      "samples": 2562,
+      "domains": 1264
+    },
+    "test": {
+      "samples": 2243,
+      "domains": 1264
+    },
+    "unique_domains_total": 6320
+  },
+  "selection_metric": "Validation F1, then recall, then precision at a fixed 0.5 probability threshold.",
+  "validation_by_model": {
+    "logistic_regression": {
+      "accuracy": 0.9914129586260734,
+      "precision": 0.99457111834962,
+      "recall": 0.9817792068595927,
+      "f1": 0.9881337648327939,
+      "false_positive_rate": 0.003069367710251688,
+      "false_negative_rate": 0.01822079314040729,
+      "roc_auc": 0.9988061376826898,
+      "pr_auc": 0.9984942516846022
+    },
+    "decision_tree": {
+      "accuracy": 0.9886807181889149,
+      "precision": 0.9839400428265525,
+      "recall": 0.984994640943194,
+      "f1": 0.984467059453669,
+      "false_positive_rate": 0.009208103130755065,
+      "false_negative_rate": 0.015005359056806002,
+      "roc_auc": 0.9936721020464426,
+      "pr_auc": 0.9859751903187491
+    },
+    "random_forest": {
+      "accuracy": 0.994535519125683,
+      "precision": 0.9967567567567568,
+      "recall": 0.9882100750267953,
+      "f1": 0.9924650161463939,
+      "false_positive_rate": 0.001841620626151013,
+      "false_negative_rate": 0.011789924973204717,
+      "roc_auc": 0.9988140331623304,
+      "pr_auc": 0.9985322180691962
+    },
+    "hist_gradient_boosting": {
+      "accuracy": 0.990632318501171,
+      "precision": 0.986096256684492,
+      "recall": 0.9882100750267953,
+      "f1": 0.987152034261242,
+      "false_positive_rate": 0.00798035604665439,
+      "false_negative_rate": 0.011789924973204717,
+      "roc_auc": 0.9986900083363107,
+      "pr_auc": 0.9980911042301162
+    }
+  },
+  "selected_model": "random_forest",
+  "held_out_test": {
+    "accuracy": 0.9857333927775301,
+    "precision": 0.9958677685950413,
+    "recall": 0.9780844155844156,
+    "f1": 0.9868959868959869,
+    "false_positive_rate": 0.004945598417408506,
+    "false_negative_rate": 0.021915584415584416,
+    "roc_auc": 0.9978146235564633,
+    "pr_auc": 0.9984583632975499
+  },
+  "limitations": [
+    "Folder names define labels and may not represent verified ground truth.",
+    "Dataset provenance, licensing, and representativeness were not provided.",
+    "URL-only features cannot verify the actual safety of a destination.",
+    "These results are for this supplied dataset and are not a real-world accuracy claim."
+  ]
+}
