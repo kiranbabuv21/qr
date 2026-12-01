@@ -8,3 +8,4 @@
 **/node_modules/
 **/dist/
 /backend/data/
+/backend/reports/training.log

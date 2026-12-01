@@ -6,6 +6,13 @@ from urllib.parse import urlparse
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rebrand.ly"}
 SUSPICIOUS_TLD = {"zip", "click", "country", "work", "top", "gq", "tk", "ml", "cf", "buzz", "xyz"}
 SUSPICIOUS_WORDS = ("login", "verify", "secure", "account", "update", "password", "bank", "signin", "confirm")
+FEATURE_NAMES = (
+    "url_length", "host_length", "path_length", "query_length", "dots", "hyphens",
+    "underscores", "digits", "special_chars", "subdomains", "longest_host_label",
+    "is_ip", "uses_https", "punycode", "unicode_host", "at_symbol", "suspicious_tld",
+    "shortener", "embedded_credentials", "unusual_port", "encoded", "suspicious_words",
+    "login_pattern", "redirect_pattern",
+)
 
 
 def _registrable_domain(host: str) -> str:
@@ -34,6 +41,7 @@ def extract_url_features(url: str) -> dict:
     encoded = bool(re.search(r"%(?:[0-9A-Fa-f]{2})", url))
     tld = host.rsplit(".", 1)[-1] if "." in host else ""
     lower_url = url.lower()
+    labels = host.split(".")
     try:
         port = parsed.port
     except (ValueError, AttributeError):
@@ -49,8 +57,12 @@ def extract_url_features(url: str) -> dict:
         "digits": digits,
         "special_chars": sum(not char.isalnum() and not char.isspace() for char in url),
         "subdomains": max(dots - 1, 0),
+        "longest_host_label": max((len(label) for label in labels), default=0),
         "is_ip": int(is_ip),
         "uses_https": int(parsed.scheme.lower() == "https"),
+        "punycode": int(any(label.startswith("xn--") for label in labels)),
+        "unicode_host": int(any(ord(char) > 127 for char in host)),
+        "at_symbol": int("@" in url),
         "suspicious_tld": int(tld in SUSPICIOUS_TLD),
         "shortener": int(host in SHORTENERS),
         "embedded_credentials": int(parsed.username is not None or parsed.password is not None),
@@ -64,9 +76,4 @@ def extract_url_features(url: str) -> dict:
 
 def feature_vector(url: str) -> list[float]:
     features = extract_url_features(url)
-    return [float(features[key]) for key in (
-        "url_length", "host_length", "path_length", "query_length", "dots", "hyphens",
-        "underscores", "digits", "special_chars", "subdomains", "is_ip", "uses_https",
-        "suspicious_tld", "shortener", "embedded_credentials", "unusual_port", "encoded",
-        "suspicious_words", "login_pattern", "redirect_pattern",
-    )]
+    return [float(features[key]) for key in FEATURE_NAMES]

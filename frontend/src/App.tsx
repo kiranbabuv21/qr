@@ -6,17 +6,36 @@ type AnalysisResult = {
   created_at: string
   scan_status: string
   payload: string | null
+  extracted_url?: string | null
+  url_truncated?: boolean
   payload_type: string
   risk_level: string
   risk_score: number
   explanation: string
+  prediction?: string
+  confidence?: number | null
+  analysis_method?: string
   url?: { hostname: string; registrable_domain: string; scheme: string } | null
   domain?: string | null
   indicators?: string[]
   domain_intelligence?: { status: string; message: string }
-  model?: { probability: number | null; label: string; model_type: string; dataset_status: string }
+  model?: ModelStatus & { probability?: number | null; confidence?: number | null; label?: string; prediction?: string; method?: string }
   qr_image?: { found: boolean; count: number; error?: string; image_quality?: { mean_luminance: number; laplacian_variance: number } }
   multiple?: string[]
+}
+
+type ModelStatus = {
+  loaded: boolean
+  model_type: string | null
+  dataset_status: string
+  error?: string | null
+  model_version: string | null
+  dataset_version?: string | null
+  trained_at: string | null
+  dataset_size: number | null
+  class_distribution?: { benign: number; malicious: number } | null
+  splits?: { train_samples: number; validation_samples: number; test_samples: number } | null
+  evaluation?: { accuracy?: number; test_samples?: number } | null
 }
 
 type HistoryItem = {
@@ -29,7 +48,8 @@ type HistoryItem = {
   scan_status: string
 }
 
-const API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname || 'localhost'}:8000/api`
+const API = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname || 'localhost'}:8000/api`).replace(/\/+$/, '')
+const MAX_IMAGE_BYTES = import.meta.env.PROD ? 4 * 1024 * 1024 : 10 * 1024 * 1024
 
 async function fetchApi(input: RequestInfo | URL, init?: RequestInit) {
   try {
@@ -81,8 +101,10 @@ function App() {
       setError('Unsupported format. Use PNG, JPG, JPEG, or WEBP.')
       return
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setError('The image exceeds the 10 MB limit.')
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError(import.meta.env.PROD
+        ? 'The image exceeds the 4 MB deployment upload limit.'
+        : 'The image exceeds the 10 MB limit.')
       return
     }
     setLoading(true)
@@ -229,16 +251,18 @@ function ResultView({ result, onClear, onAnalyzePayload }: {
   const riskClass = result.risk_level.toLowerCase().replaceAll(' ', '-')
 
   async function copyPayload() {
-    if (result.payload) await navigator.clipboard.writeText(result.payload)
+    const destination = result.extracted_url || result.payload
+    if (destination) await navigator.clipboard.writeText(destination)
   }
 
   function continueToDestination() {
-    if (!result.payload || !/^https?:\/\//i.test(result.payload)) return
+    const destination = result.extracted_url || result.payload
+    if (result.url_truncated || !destination || !/^https?:\/\//i.test(destination)) return
     if (result.risk_level === 'CAUTION' && !confirmOpen) {
       setConfirmOpen(true)
       return
     }
-    window.open(result.payload, '_blank', 'noopener,noreferrer')
+    window.open(destination, '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -263,7 +287,8 @@ function ResultView({ result, onClear, onAnalyzePayload }: {
         <>
           <div className="destination-block">
             <div className="section-heading"><h3>Destination</h3><span>{result.payload_type}</span></div>
-            <code>{result.payload || 'Not available'}</code>
+            <code>{result.extracted_url || result.payload || 'Not available'}</code>
+            {result.url_truncated && <p className="muted">The QR payload contains a shortened URL; analysis only covers the visible portion.</p>}
             {result.url && <div className="domain-line"><span>Actual domain</span><strong>{result.url.registrable_domain}</strong></div>}
           </div>
 
@@ -280,9 +305,15 @@ function ResultView({ result, onClear, onAnalyzePayload }: {
             <details><summary>Domain intelligence</summary><p>{result.domain_intelligence?.message || 'Domain intelligence unavailable.'}</p></details>
             <details>
               <summary>AI analysis</summary>
+              <p>Prediction: {result.prediction || 'Unavailable'}</p>
+              <p>Confidence: {result.confidence == null ? 'Unavailable' : `${(result.confidence * 100).toFixed(1)}%`}</p>
+              <p>Method: {result.analysis_method || result.model?.method || 'Unavailable'}</p>
               <p>Model: {result.model?.model_type || 'Unavailable'}</p>
-              <p>Model probability: {result.model?.probability == null ? 'Not applicable' : result.model.probability}</p>
-              <p>Dataset status: {result.model?.dataset_status || 'Unknown'}</p>
+              <p>Model version: {result.model?.model_version || 'Unavailable'}</p>
+              {result.model?.error && <p>{result.model.error}</p>}
+              <p>Training samples: {result.model?.dataset_size?.toLocaleString() || 'Unavailable'}</p>
+              <p>Trained at: {result.model?.trained_at ? new Date(result.model.trained_at).toLocaleString() : 'Unavailable'}</p>
+              <p>Held-out test accuracy: {result.model?.evaluation?.accuracy == null ? 'Unavailable' : `${(result.model.evaluation.accuracy * 100).toFixed(1)}%`}</p>
             </details>
           </div>
 
@@ -296,11 +327,11 @@ function ResultView({ result, onClear, onAnalyzePayload }: {
           <div className="result-actions">
             {result.risk_level !== 'HIGH RISK' && (
               <>
-                {confirmOpen && <button className="danger-button" onClick={continueToDestination}>Confirm and continue</button>}
-                {!confirmOpen && <button className="primary-button" onClick={continueToDestination}>Continue to destination</button>}
+                {!result.url_truncated && confirmOpen && <button className="danger-button" onClick={continueToDestination}>Confirm and continue</button>}
+                {!result.url_truncated && !confirmOpen && <button className="primary-button" onClick={continueToDestination}>Continue to destination</button>}
               </>
             )}
-            {result.payload && <button className="secondary-button" onClick={copyPayload}>Copy URL</button>}
+            {(result.extracted_url || result.payload) && <button className="secondary-button" onClick={copyPayload}>Copy URL or payload</button>}
             <button className="text-button" onClick={onClear}>Close result</button>
           </div>
         </>
@@ -358,11 +389,43 @@ function HistoryPage() {
 }
 
 function AboutPage() {
+  const [model, setModel] = useState<ModelStatus | null>(null)
+  const [modelError, setModelError] = useState('')
+
+  useEffect(() => {
+    void fetchApi(`${API}/model/status`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Model status is unavailable.')
+        setModel(await response.json() as ModelStatus)
+      })
+      .catch((error: unknown) => {
+        setModelError(error instanceof Error ? error.message : 'Model status is unavailable.')
+      })
+  }, [])
+
   return (
     <main className="content-page about-page">
       <p className="eyebrow">ABOUT</p><h1>See what is hiding behind the code.</h1>
       <p>GhostLink AI combines QR decoding, URL feature analysis, deterministic security rules, and a local machine-learning model to assess suspicious destinations.</p>
       <div className="about-grid">
+        <section>
+          <h2>Current model</h2>
+          {modelError ? <p>{modelError}</p> : model ? (
+            <>
+              <p>Status: {model.loaded ? 'Ready' : 'Not trained'}</p>
+              <p>Model: {model.model_type || 'Unavailable'} {model.model_version || ''}</p>
+              <p>Dataset status: {model.dataset_status}</p>
+              <p>Dataset version: {model.dataset_version || 'Unavailable'}</p>
+              <p>Training samples: {model.dataset_size?.toLocaleString() || 'Unavailable'}</p>
+              <p>Training class counts: {model.class_distribution ? `Benign ${model.class_distribution.benign.toLocaleString()}, malicious ${model.class_distribution.malicious.toLocaleString()}` : 'Unavailable'}</p>
+              <p>Trained at: {model.trained_at ? new Date(model.trained_at).toLocaleString() : 'Unavailable'}</p>
+              <p>Held-out test accuracy: {model.evaluation?.accuracy == null ? 'Unavailable' : `${(model.evaluation.accuracy * 100).toFixed(1)}%`}</p>
+              <p>Held-out test samples: {model.evaluation?.test_samples?.toLocaleString() || 'Unavailable'}</p>
+              {model.error && <p>{model.error}</p>}
+              {!model.loaded && !model.error && <p>Train a model with the backend training command before using ML predictions.</p>}
+            </>
+          ) : <p>Loading model information…</p>}
+        </section>
         <section><h2>Privacy</h2><p>Image files are processed by the local backend. No image is retained automatically. Scan history is optional and can be cleared at any time.</p></section>
         <section><h2>Limitations</h2><p>No security scanner can guarantee that a destination is safe. External domain and reputation intelligence may be unavailable.</p></section>
       </div>

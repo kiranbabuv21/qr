@@ -1,6 +1,10 @@
 {
-  "trained_at": "2026-11-30T15:06:35.921346+00:00",
-  "dataset_directory": "C:\\Users\\KIRAN\\OneDrive\\Desktop\\qr\\dataset",
+  "trained_at": "2026-12-01T04:54:08.084806+00:00",
+  "model_version": "ghostlink-20261201T045408Z",
+  "dataset_version": "sha256:9203e1a3705b8332affa8453bf916bfe7ee19f463923eea81eb646160e422940",
+  "model_type": "hist_gradient_boosting",
+  "training_backend": "scikit-learn CPU",
+  "dataset_directory": "dataset",
   "dataset_provenance": "Not supplied; dataset origin and license are unverified.",
   "label_source": "Folder names containing benign or malicious; labels are assumed, not independently verified.",
   "collection_method": "Local QR image decoding only. Decoded URLs were never visited.",
@@ -9,121 +13,333 @@
       "benign": {
         "label": "benign",
         "images": 69930,
-        "images_selected": 5000,
-        "decoded": 4995,
-        "url_payloads": 4995,
-        "wrapped_url_payloads": 4995,
-        "truncated_url_payloads": 2861
+        "images_selected": 69930,
+        "unsupported_files": 0,
+        "formats": {
+          ".png": 69930
+        },
+        "decoded": 69845,
+        "url_payloads": 69845,
+        "wrapped_url_payloads": 69845,
+        "truncated_url_payloads": 39946,
+        "cached_images": 69930
       },
       "benign_qr_images_500": {
         "label": "benign",
         "images": 500,
         "images_selected": 500,
+        "unsupported_files": 0,
+        "formats": {
+          ".png": 500
+        },
         "decoded": 500,
         "url_payloads": 500,
         "wrapped_url_payloads": 0,
-        "truncated_url_payloads": 0
+        "truncated_url_payloads": 0,
+        "cached_images": 500
       },
       "malicious": {
         "label": "malicious",
         "images": 66964,
-        "images_selected": 5000,
-        "decoded": 4983,
-        "url_payloads": 4974,
-        "wrapped_url_payloads": 4974,
-        "truncated_url_payloads": 2450
+        "images_selected": 66964,
+        "unsupported_files": 0,
+        "formats": {
+          ".png": 66964
+        },
+        "decoded": 66748,
+        "url_payloads": 66630,
+        "wrapped_url_payloads": 66630,
+        "truncated_url_payloads": 33284,
+        "cached_images": 66964
       },
       "malicious_qr_images_500": {
         "label": "malicious",
         "images": 500,
         "images_selected": 500,
+        "unsupported_files": 0,
+        "formats": {
+          ".png": 500
+        },
         "decoded": 500,
         "url_payloads": 500,
         "wrapped_url_payloads": 0,
-        "truncated_url_payloads": 0
+        "truncated_url_payloads": 0,
+        "cached_images": 500
       }
     },
     "skipped": {
-      "duplicate_urls": 569,
-      "decode_failed": 22,
-      "not_http_url": 9
+      "duplicate_urls": 22638,
+      "undecodable_qr_codes": 301,
+      "not_http_url": 118
     },
-    "usable_samples": 10400,
+    "total_images": 137894,
+    "image_counts_by_label": {
+      "benign": 70430,
+      "malicious": 67464
+    },
+    "selected_image_counts_by_label": {
+      "benign": 70430,
+      "malicious": 67464
+    },
+    "usable_samples": 114837,
     "label_counts": {
-      "benign": 5166,
-      "malicious": 5234
+      "benign": 60045,
+      "malicious": 54792
     },
-    "unique_domain_groups": 6320
+    "unique_domain_groups": 45796,
+    "image_duplicates": 0,
+    "image_conflicts": 0,
+    "url_duplicates": 22638,
+    "readable_images": 137894,
+    "valid_images": 137894,
+    "invalid_images": 0,
+    "successfully_decoded_images": 137593,
+    "undecodable_qr_codes": 301,
+    "multiple_qr_code_images": 0
   },
-  "split_method": "GroupShuffleSplit by registrable domain; validation selected model; held-out test used once for final reporting.",
+  "decode_cache": "backend/data/qr_dataset_cache.sqlite3",
+  "class_labels": {
+    "0": "benign",
+    "1": "malicious"
+  },
+  "split_method": "StratifiedGroupKFold by registrable domain; validation selected model; held-out test used once for final reporting.",
   "splits": {
     "train": {
-      "samples": 5595,
-      "domains": 3792
+      "samples": 68902,
+      "domains": 27557
     },
     "validation": {
-      "samples": 2562,
-      "domains": 1264
+      "samples": 22969,
+      "domains": 9172
     },
     "test": {
-      "samples": 2243,
-      "domains": 1264
+      "samples": 22966,
+      "domains": 9067
     },
-    "unique_domains_total": 6320
+    "unique_domains_total": 45796
+  },
+  "split_class_distribution": {
+    "train": {
+      "benign": 36027,
+      "malicious": 32875
+    },
+    "validation": {
+      "benign": 12010,
+      "malicious": 10959
+    },
+    "test": {
+      "benign": 12008,
+      "malicious": 10958
+    }
   },
   "selection_metric": "Validation F1, then recall, then precision at a fixed 0.5 probability threshold.",
   "validation_by_model": {
     "logistic_regression": {
-      "accuracy": 0.9914129586260734,
-      "precision": 0.99457111834962,
-      "recall": 0.9817792068595927,
-      "f1": 0.9881337648327939,
-      "false_positive_rate": 0.003069367710251688,
-      "false_negative_rate": 0.01822079314040729,
-      "roc_auc": 0.9988061376826898,
-      "pr_auc": 0.9984942516846022
+      "accuracy": 0.9951238625974139,
+      "precision": 0.9990797828287475,
+      "recall": 0.9906925814399123,
+      "f1": 0.994868505452213,
+      "false_positive_rate": 0.0008326394671107411,
+      "false_negative_rate": 0.0093074185600876,
+      "roc_auc": 0.9991434579526945,
+      "pr_auc": 0.9993363331504407,
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "malicious"
+        ],
+        "values": [
+          [
+            12000,
+            10
+          ],
+          [
+            102,
+            10857
+          ]
+        ]
+      },
+      "per_class": {
+        "benign": {
+          "precision": 0.991571641051066,
+          "recall": 0.9991673605328892,
+          "f1": 0.9953550099535501,
+          "support": 12010
+        },
+        "malicious": {
+          "precision": 0.9990797828287475,
+          "recall": 0.9906925814399123,
+          "f1": 0.994868505452213,
+          "support": 10959
+        }
+      },
+      "test_samples": 22969
     },
     "decision_tree": {
-      "accuracy": 0.9886807181889149,
-      "precision": 0.9839400428265525,
-      "recall": 0.984994640943194,
-      "f1": 0.984467059453669,
-      "false_positive_rate": 0.009208103130755065,
-      "false_negative_rate": 0.015005359056806002,
-      "roc_auc": 0.9936721020464426,
-      "pr_auc": 0.9859751903187491
+      "accuracy": 0.995298010361792,
+      "precision": 0.9984382177308222,
+      "recall": 0.9916963226571768,
+      "f1": 0.9950558505768174,
+      "false_positive_rate": 0.0014154870940882597,
+      "false_negative_rate": 0.00830367734282325,
+      "roc_auc": 0.99615127810804,
+      "pr_auc": 0.9957632163034863,
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "malicious"
+        ],
+        "values": [
+          [
+            11993,
+            17
+          ],
+          [
+            91,
+            10868
+          ]
+        ]
+      },
+      "per_class": {
+        "benign": {
+          "precision": 0.992469380999669,
+          "recall": 0.9985845129059118,
+          "f1": 0.9955175562380676,
+          "support": 12010
+        },
+        "malicious": {
+          "precision": 0.9984382177308222,
+          "recall": 0.9916963226571768,
+          "f1": 0.9950558505768174,
+          "support": 10959
+        }
+      },
+      "test_samples": 22969
     },
     "random_forest": {
-      "accuracy": 0.994535519125683,
-      "precision": 0.9967567567567568,
-      "recall": 0.9882100750267953,
-      "f1": 0.9924650161463939,
-      "false_positive_rate": 0.001841620626151013,
-      "false_negative_rate": 0.011789924973204717,
-      "roc_auc": 0.9988140331623304,
-      "pr_auc": 0.9985322180691962
+      "accuracy": 0.995385084243981,
+      "precision": 0.9995397219920832,
+      "recall": 0.9907838306414819,
+      "f1": 0.9951425167262395,
+      "false_positive_rate": 0.00041631973355537054,
+      "false_negative_rate": 0.009216169358518113,
+      "roc_auc": 0.9995864990386164,
+      "pr_auc": 0.9996433668239272,
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "malicious"
+        ],
+        "values": [
+          [
+            12005,
+            5
+          ],
+          [
+            101,
+            10858
+          ]
+        ]
+      },
+      "per_class": {
+        "benign": {
+          "precision": 0.991657029572113,
+          "recall": 0.9995836802664446,
+          "f1": 0.9956045778736109,
+          "support": 12010
+        },
+        "malicious": {
+          "precision": 0.9995397219920832,
+          "recall": 0.9907838306414819,
+          "f1": 0.9951425167262395,
+          "support": 10959
+        }
+      },
+      "test_samples": 22969
     },
     "hist_gradient_boosting": {
-      "accuracy": 0.990632318501171,
-      "precision": 0.986096256684492,
-      "recall": 0.9882100750267953,
-      "f1": 0.987152034261242,
-      "false_positive_rate": 0.00798035604665439,
-      "false_negative_rate": 0.011789924973204717,
-      "roc_auc": 0.9986900083363107,
-      "pr_auc": 0.9980911042301162
+      "accuracy": 0.9960816753014933,
+      "precision": 0.999265043638034,
+      "recall": 0.9925175654713021,
+      "f1": 0.9958798754806812,
+      "false_positive_rate": 0.0006661115736885929,
+      "false_negative_rate": 0.007482434528697874,
+      "roc_auc": 0.9995479859492944,
+      "pr_auc": 0.9996241648198047,
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "malicious"
+        ],
+        "values": [
+          [
+            12002,
+            8
+          ],
+          [
+            82,
+            10877
+          ]
+        ]
+      },
+      "per_class": {
+        "benign": {
+          "precision": 0.9932141674942072,
+          "recall": 0.9993338884263114,
+          "f1": 0.9962646301983896,
+          "support": 12010
+        },
+        "malicious": {
+          "precision": 0.999265043638034,
+          "recall": 0.9925175654713021,
+          "f1": 0.9958798754806812,
+          "support": 10959
+        }
+      },
+      "test_samples": 22969
     }
   },
-  "selected_model": "random_forest",
+  "selected_model": "hist_gradient_boosting",
   "held_out_test": {
-    "accuracy": 0.9857333927775301,
-    "precision": 0.9958677685950413,
-    "recall": 0.9780844155844156,
-    "f1": 0.9868959868959869,
-    "false_positive_rate": 0.004945598417408506,
-    "false_negative_rate": 0.021915584415584416,
-    "roc_auc": 0.9978146235564633,
-    "pr_auc": 0.9984583632975499
+    "accuracy": 0.9981276669859793,
+    "precision": 0.9994509014368079,
+    "recall": 0.9966234714363935,
+    "f1": 0.9980351839159242,
+    "false_positive_rate": 0.0004996668887408394,
+    "false_negative_rate": 0.0033765285636064976,
+    "roc_auc": 0.9996476386308866,
+    "pr_auc": 0.9997045160641974,
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "malicious"
+      ],
+      "values": [
+        [
+          12002,
+          6
+        ],
+        [
+          37,
+          10921
+        ]
+      ]
+    },
+    "per_class": {
+      "benign": {
+        "precision": 0.9969266550377939,
+        "recall": 0.9995003331112592,
+        "f1": 0.9982118351561525,
+        "support": 12008
+      },
+      "malicious": {
+        "precision": 0.9994509014368079,
+        "recall": 0.9966234714363935,
+        "f1": 0.9980351839159242,
+        "support": 10958
+      }
+    },
+    "test_samples": 22966
   },
   "limitations": [
     "Folder names define labels and may not represent verified ground truth.",

@@ -76,7 +76,11 @@ def get_domain_intelligence(host: str) -> dict:
     if _is_private_host(host):
         return {"status": "blocked", "message": "Private or local destinations are not inspected.", "dns": "blocked"}
     try:
-        addresses = sorted({item[4][0] for item in socket.getaddrinfo(host, None)})
+        addresses = sorted({
+            item[4][0]
+            for item in socket.getaddrinfo(host, None)
+            if isinstance(item[4][0], str)
+        })
         public_addresses = [address for address in addresses if not _is_private_address(address)]
         if not public_addresses:
             return {"status": "blocked", "message": "Resolved to a private or local network address.", "dns": "blocked"}
@@ -117,6 +121,18 @@ def analyze_url(url: str) -> dict:
     if normalized["embedded_credentials"]:
         indicators.append("The URL contains embedded username or password information.")
         score += 25
+    elif features["at_symbol"]:
+        indicators.append("The URL contains an '@' character outside parsed credentials.")
+        score += 8
+    if features["punycode"] or features["unicode_host"]:
+        indicators.append("The hostname uses internationalized or punycode characters.")
+        score += 10
+    if features["encoded"]:
+        indicators.append("The URL contains percent-encoded characters.")
+        score += 4
+    if features["unusual_port"]:
+        indicators.append("The destination uses a non-standard web port.")
+        score += 10
     if features["shortener"]:
         indicators.append("The URL uses a known URL-shortening service.")
         score += 12
@@ -148,7 +164,12 @@ def analyze_url(url: str) -> dict:
         indicators.append("The destination points to a private or local network.")
         score += 35
 
-    score += round(model["probability"] * 35)
+    if model["probability"] is not None:
+        score += round(model["probability"] * 35)
+        indicators.append(
+            f"The ML model predicts {model['prediction']} "
+            f"with {model['confidence']:.1%} confidence."
+        )
     score = max(0, min(100, score))
     if score >= 70:
         risk_level = "HIGH RISK"
@@ -172,6 +193,7 @@ def analyze_url(url: str) -> dict:
         "model": model,
         "domain_intelligence": domain_intelligence,
         "indicators": indicators,
+        "analysis_method": model["method"],
         "risk_score": score,
         "risk_level": risk_level,
         "explanation": explanation,

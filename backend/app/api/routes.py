@@ -1,12 +1,11 @@
-import os
 import uuid
 from datetime import datetime, timezone
-from typing import Literal
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, Query
 from pydantic import BaseModel
 
 from app.database.store import save_scan, list_scans, delete_scan, clear_scans
+from app.ml.payloads import extract_http_url
 from app.ml.model_manager import model_status
 from app.scanner.qr_scanner import decode_qr
 from app.security.analyzer import analyze_url, classify_payload
@@ -32,27 +31,38 @@ def redact_url(url: str) -> str:
 
 
 def build_payload_result(payload: str, retain_history: bool) -> dict:
-    payload_type = classify_payload(payload)
+    extracted_url, url_truncated = extract_http_url(payload)
+    payload_type = "URL" if extracted_url else classify_payload(payload)
     result: dict = {
         "scan_id": str(uuid.uuid4()),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "payload": payload,
+        "extracted_url": extracted_url,
+        "url_truncated": url_truncated,
         "payload_type": payload_type,
         "scan_status": "completed",
     }
 
     if payload_type == "URL":
         try:
-            analysis = analyze_url(payload)
+            analysis = analyze_url(extracted_url or payload)
+            indicators = analysis["indicators"]
+            if url_truncated:
+                indicators.append(
+                    "The QR payload contains a shortened URL; analysis uses only the visible portion."
+                )
             result.update({
                 "risk_level": analysis["risk_level"],
                 "risk_score": analysis["risk_score"],
                 "explanation": analysis["explanation"],
                 "url": analysis["normalized"],
                 "domain": analysis["normalized"]["registrable_domain"],
-                "indicators": analysis["indicators"],
+                "indicators": indicators,
                 "domain_intelligence": analysis["domain_intelligence"],
                 "model": analysis["model"],
+                "prediction": analysis["model"]["prediction"],
+                "confidence": analysis["model"]["confidence"],
+                "analysis_method": analysis["analysis_method"],
                 "features": analysis["features"],
                 "redirect": {"status": "not requested", "redirect_count": 0, "final_destination": None},
                 "qr_image": None,
@@ -66,9 +76,20 @@ def build_payload_result(payload: str, retain_history: bool) -> dict:
             "explanation": "This QR payload is not a URL. It was decoded without executing it.",
             "url": None,
             "domain": None,
+            "prediction": "not_applicable",
+            "confidence": None,
+            "analysis_method": "payload-only",
             "indicators": [],
             "domain_intelligence": {"status": "not applicable", "message": "This payload is not a web URL."},
-            "model": {"probability": None, "label": "not applicable", "model_type": "none", "dataset_status": "not applicable"},
+            "model": {
+                "probability": None,
+                "confidence": None,
+                "label": "not applicable",
+                "prediction": "not_applicable",
+                "method": "payload-only",
+                "model_type": "none",
+                "dataset_status": "not applicable",
+            },
             "features": {},
             "redirect": {"status": "not applicable", "redirect_count": 0, "final_destination": None},
             "qr_image": None,
@@ -125,9 +146,14 @@ async def scan_image(file: UploadFile = File(...), retain_history: bool = Query(
             "created_at": datetime.now(timezone.utc).isoformat(),
             "scan_status": "decode_failed",
             "payload": None,
+            "extracted_url": None,
+            "url_truncated": False,
             "payload_type": "Unsupported",
             "risk_level": "UNABLE TO VERIFY",
             "risk_score": 0,
+            "prediction": "unavailable",
+            "confidence": None,
+            "analysis_method": "none",
             "explanation": scan["error"],
             "indicators": [scan["error"]],
             "qr_image": scan,

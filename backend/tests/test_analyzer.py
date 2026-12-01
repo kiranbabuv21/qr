@@ -1,3 +1,4 @@
+from app.ml.features import extract_url_features
 from app.security.analyzer import analyze_url, classify_payload, normalize_url
 
 
@@ -25,3 +26,14 @@ def test_private_ip_is_blocked():
     result = analyze_url("http://127.0.0.1/login")
     assert result["domain_intelligence"]["status"] == "blocked"
     assert any("private or local" in item.lower() for item in result["indicators"])
+
+
+def test_url_features_cover_punycode_encoding_and_unusual_ports():
+    features = extract_url_features(
+        "http://user@xn--bcher-kva.example:8080/account%2Flogin"
+    )
+
+    assert features["punycode"] == 1
+    assert features["at_symbol"] == 1
+    assert features["encoded"] == 1
+    assert features["unusual_port"] == 1

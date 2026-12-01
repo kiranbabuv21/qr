@@ -1,0 +1,107 @@
+{
+  "model_version": "ghostlink-20261201T045408Z",
+  "trained_at": "2026-12-01T04:54:08.084806+00:00",
+  "model_type": "hist_gradient_boosting",
+  "dataset_version": "sha256:9203e1a3705b8332affa8453bf916bfe7ee19f463923eea81eb646160e422940",
+  "dataset_size": 114837,
+  "class_distribution": {
+    "benign": 60045,
+    "malicious": 54792
+  },
+  "class_labels": {
+    "0": "benign",
+    "1": "malicious"
+  },
+  "training_backend": "scikit-learn CPU",
+  "preprocessing": {
+    "features": "app.ml.features.feature_vector",
+    "feature_names": [
+      "url_length",
+      "host_length",
+      "path_length",
+      "query_length",
+      "dots",
+      "hyphens",
+      "underscores",
+      "digits",
+      "special_chars",
+      "subdomains",
+      "longest_host_label",
+      "is_ip",
+      "uses_https",
+      "punycode",
+      "unicode_host",
+      "at_symbol",
+      "suspicious_tld",
+      "shortener",
+      "embedded_credentials",
+      "unusual_port",
+      "encoded",
+      "suspicious_words",
+      "login_pattern",
+      "redirect_pattern"
+    ],
+    "url_extraction": "app.ml.payloads.extract_http_url",
+    "probability_threshold": 0.5
+  },
+  "splits": {
+    "train_samples": 68902,
+    "validation_samples": 22969,
+    "test_samples": 22966,
+    "class_distribution": {
+      "train": {
+        "benign": 36027,
+        "malicious": 32875
+      },
+      "validation": {
+        "benign": 12010,
+        "malicious": 10959
+      },
+      "test": {
+        "benign": 12008,
+        "malicious": 10958
+      }
+    }
+  },
+  "evaluation": {
+    "accuracy": 0.9981276669859793,
+    "precision": 0.9994509014368079,
+    "recall": 0.9966234714363935,
+    "f1": 0.9980351839159242,
+    "false_positive_rate": 0.0004996668887408394,
+    "false_negative_rate": 0.0033765285636064976,
+    "roc_auc": 0.9996476386308866,
+    "pr_auc": 0.9997045160641974,
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "malicious"
+      ],
+      "values": [
+        [
+          12002,
+          6
+        ],
+        [
+          37,
+          10921
+        ]
+      ]
+    },
+    "per_class": {
+      "benign": {
+        "precision": 0.9969266550377939,
+        "recall": 0.9995003331112592,
+        "f1": 0.9982118351561525,
+        "support": 12008
+      },
+      "malicious": {
+        "precision": 0.9994509014368079,
+        "recall": 0.9966234714363935,
+        "f1": 0.9980351839159242,
+        "support": 10958
+      }
+    },
+    "test_samples": 22966
+  }
+}

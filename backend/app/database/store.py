@@ -1,10 +1,16 @@
 import json
 import os
 import sqlite3
+import tempfile
 from pathlib import Path
 from typing import Any
 
-DB_PATH = Path(os.getenv("GHOSTLINK_DB", Path(__file__).resolve().parents[2] / "data" / "ghostlink.db"))
+DEFAULT_DB_PATH = (
+    Path(tempfile.gettempdir()) / "ghostlink.db"
+    if os.getenv("VERCEL")
+    else Path(__file__).resolve().parents[2] / "data" / "ghostlink.db"
+)
+DB_PATH = Path(os.getenv("GHOSTLINK_DB", DEFAULT_DB_PATH))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
